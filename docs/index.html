@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'self';"
+  />
+  <title>ClimaScope — Global Climate Risk Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">🌍</span>
+        <div>
+          <h1>ClimaScope</h1>
+          <p id="app-caption" class="subtitle"></p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label for="lang-select" class="sr-only" id="lang-label">Language</label>
+        <select id="lang-select" aria-label="Language">
+          <option value="fr" selected>Français</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls-bar card">
+      <form id="search-form" class="search-form" novalidate>
+        <div class="control-group search-group">
+          <label for="city-input" id="city-label"></label>
+          <div class="search-row">
+            <input id="city-input" type="text" maxlength="80" autocomplete="off" />
+            <button type="submit" id="search-btn" class="btn btn-primary"></button>
+          </div>
+          <div id="search-results" class="search-results hidden" role="listbox"></div>
+        </div>
+      </form>
+
+      <div class="control-group">
+        <label for="preset-select" id="preset-label"></label>
+        <select id="preset-select">
+          <option value="custom"></option>
+          <option value="parakou_bj"></option>
+          <option value="niamey_ne"></option>
+          <option value="nakuru_ke"></option>
+          <option value="anantapur_in"></option>
+          <option value="cusco_pe"></option>
+        </select>
+      </div>
+
+      <form id="coords-form" class="coords-form" novalidate>
+        <div class="control-group">
+          <label for="lat-input" id="lat-label"></label>
+          <input id="lat-input" type="number" step="0.001" min="-90" max="90" value="9.337" required />
+        </div>
+        <div class="control-group">
+          <label for="lon-input" id="lon-label"></label>
+          <input id="lon-input" type="number" step="0.001" min="-180" max="180" value="2.630" required />
+        </div>
+        <button type="submit" id="apply-btn" class="btn btn-primary"></button>
+      </form>
+    </section>
+
+    <div id="status-banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <section class="grid-main">
+      <article class="card">
+        <h2 id="step-map-title"></h2>
+        <div id="map" class="map-box" role="application" aria-label="Interactive climate risk map"></div>
+      </article>
+
+      <article class="card">
+        <div class="panel-header">
+          <h2 id="step-risk-title"></h2>
+          <span id="coords-badge" class="coords-badge hidden"></span>
+        </div>
+
+        <div id="empty-state" class="info-box"></div>
+
+        <div id="risk-panel" class="hidden">
+          <div id="risk-banner" class="risk-banner">
+            <span id="risk-badge" class="risk-dot"></span>
+            <div>
+              <strong id="risk-title"></strong>
+              <span id="risk-score" class="risk-score"></span>
+            </div>
+          </div>
+
+          <ul id="reasons-list" class="bullet-list"></ul>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label" id="m-rain-label"></span>
+              <strong class="metric-value" id="m-rain-val">—</strong>
+              <span class="metric-delta" id="m-rain-delta"></span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" id="m-normal-label"></span>
+              <strong class="metric-value" id="m-normal-val">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" id="m-dry-label"></span>
+              <strong class="metric-value" id="m-dry-val">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" id="m-heat-label"></span>
+              <strong class="metric-value" id="m-heat-val">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" id="m-heavy-label"></span>
+              <strong class="metric-value" id="m-heavy-val">—</strong>
+            </div>
+          </div>
+
+          <h3 id="advice-heading"></h3>
+          <ul id="advice-list" class="bullet-list"></ul>
+          <p id="advice-disclaimer" class="disclaimer"></p>
+
+          <button type="button" id="export-btn" class="btn btn-secondary"></button>
+        </div>
+      </article>
+    </section>
+
+    <section id="charts-section" class="card hidden">
+      <h2 id="step-charts-title"></h2>
+      <div class="charts-grid">
+        <div class="chart-wrap">
+          <h3 id="chart-rain-title"></h3>
+          <canvas id="rain-chart"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <h3 id="chart-temp-title"></h3>
+          <canvas id="temp-chart"></canvas>
+        </div>
+      </div>
+      <p id="forecast-summary" class="forecast-summary"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>ClimaScope · Open-Meteo Open Data · Hackaton 5.0</span>
+    <a href="https://github.com/JuniorB573/ClimaScope" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
