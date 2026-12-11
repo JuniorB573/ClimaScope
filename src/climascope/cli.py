@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 from climascope.client import OpenMeteoClient, WeatherDataError
 from climascope.config import DEFAULT_SETTINGS, LOCATION_PRESETS
-from climascope.i18n import Language, format_message, t
+from climascope.i18n import DEFAULT_LANGUAGE, format_message, resolve_language, t
 from climascope.indicators import assess_risk, compute_indicators, generate_crop_advice
 from climascope.validation import ValidationError, validate_coordinates
 
@@ -31,9 +31,8 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--lang",
-        choices=["fr", "en"],
-        default="fr",
-        help="Output language (default: fr).",
+        default=DEFAULT_LANGUAGE,
+        help="Output language or BCP-47 locale (e.g. en, en-NG, fr-BJ, es-PE). Default: en.",
     )
     parser.add_argument(
         "--json",
@@ -58,7 +57,7 @@ def run_cli(argv: Sequence[str] | None = None, client: OpenMeteoClient | None = 
     """Execute the ClimaScope CLI and return an exit status code."""
     parser = _build_parser()
     args = parser.parse_args(argv)
-    lang: Language = "fr" if args.lang == "fr" else "en"
+    lang = resolve_language(args.lang)
 
     try:
         lat, lon = _resolve_coordinates(args)

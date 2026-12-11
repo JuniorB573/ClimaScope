@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,28 +22,20 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <label for="lang-select" class="sr-only" id="lang-label">Language</label>
-        <select id="lang-select" aria-label="Language">
-          <option value="fr" selected>Français</option>
-          <option value="en">English</option>
-        </select>
+        <div class="locale-picker">
+          <label for="lang-select" id="lang-label"></label>
+          <select id="lang-select"></select>
+        </div>
+        <div class="locale-picker">
+          <label for="country-select" id="country-label"></label>
+          <select id="country-select"></select>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="container">
     <section class="controls-bar card">
-      <form id="search-form" class="search-form" novalidate>
-        <div class="control-group search-group">
-          <label for="city-input" id="city-label"></label>
-          <div class="search-row">
-            <input id="city-input" type="text" maxlength="80" autocomplete="off" />
-            <button type="submit" id="search-btn" class="btn btn-primary"></button>
-          </div>
-          <div id="search-results" class="search-results hidden" role="listbox"></div>
-        </div>
-      </form>
-
       <div class="control-group">
         <label for="preset-select" id="preset-label"></label>
         <select id="preset-select">
@@ -74,13 +66,26 @@
     <section class="grid-main">
       <article class="card">
         <h2 id="step-map-title"></h2>
+        <form id="search-form" class="map-search-bar" novalidate>
+          <div class="search-group">
+            <label for="city-input" id="city-label" class="sr-only"></label>
+            <div class="search-row">
+              <input id="city-input" type="text" maxlength="80" autocomplete="off" />
+              <button type="submit" id="search-btn" class="btn btn-primary"></button>
+            </div>
+            <div id="search-results" class="search-results hidden" role="listbox"></div>
+          </div>
+        </form>
         <div id="map" class="map-box" role="application" aria-label="Interactive climate risk map"></div>
       </article>
 
       <article class="card">
         <div class="panel-header">
           <h2 id="step-risk-title"></h2>
-          <span id="coords-badge" class="coords-badge hidden"></span>
+          <div class="panel-actions">
+            <span id="coords-badge" class="coords-badge hidden"></span>
+            <button type="button" id="listen-btn" class="btn btn-listen hidden" aria-pressed="false"></button>
+          </div>
         </div>
 
         <div id="empty-state" class="info-box"></div>

@@ -39,11 +39,22 @@ def test_cli_text_output_french(sample_weather_df: pd.DataFrame, capsys: object)
     client.fetch_recent.return_value = sample_weather_df
     client.fetch_normal_rain.return_value = 120.0
 
-    code = run_cli(["--lat", "9.337", "--lon", "2.630", "--lang", "fr"], client=client)
+    code = run_cli(["--lat", "9.337", "--lon", "2.630", "--lang", "fr-BJ"], client=client)
     assert code == 0
     captured = capsys.readouterr()
     assert "ClimaScope |" in captured.out
     assert "Niveau de risque" in captured.out
+
+
+def test_cli_defaults_to_english(sample_weather_df: pd.DataFrame, capsys: object) -> None:
+    client = MagicMock()
+    client.fetch_recent.return_value = sample_weather_df
+    client.fetch_normal_rain.return_value = 120.0
+
+    code = run_cli(["--preset", "parakou_bj"], client=client)
+    assert code == 0
+    captured = capsys.readouterr()
+    assert "Risk level:" in captured.out
 
 
 def test_cli_handles_weather_data_error(capsys: object) -> None:

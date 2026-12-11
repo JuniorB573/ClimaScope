@@ -15,8 +15,9 @@ ClimaScope turns open meteorological data from [Open-Meteo](https://open-meteo.c
 
 ## Key Features
 
-- **Zero-Backend Web App on GitHub Pages**: Runs directly in the browser via `docs/` using Leaflet and Chart.js against Open-Meteo's CORS-enabled open API.
-- **Interactive Map + Quick Presets**: Click anywhere on the map, enter exact WGS84 coordinates, or pick a demo agricultural region (West Africa, Sahel, East Africa, South Asia, Andes).
+- **Zero-Backend Web App on GitHub Pages**: Runs directly in the browser via `docs/` using real OpenStreetMap Leaflet tiles, Chart.js, and Open-Meteo's CORS-enabled open APIs.
+- **Map Search + Quick Presets**: Search any city or village directly above the map (Open-Meteo Geocoding), click anywhere on the real world map, enter exact WGS84 coordinates, or pick a demo agricultural region.
+- **Multilingual + Country Accents & Audio Listen Mode**: Defaults to **English** (`en-US`), supports **19 languages** with **country/regional accents** (e.g. `en-NG`, `en-KE`, `en-IN`, `fr-BJ`, `fr-CI`, `fr-SN`, `es-PE`, `pt-BR`, `ar-MA`, `sw-KE`), RTL layout for Arabic, and a **🔊 Listen** voice readout mode (Web Speech API) for field accessibility.
 - **10-Year Local Climate Baseline**: Compares the last 30 days of rainfall against the same calendar window averaged over the past 10 years (with accurate cross-year handling for December–January windows).
 - **Transparent Risk Scoring (`Low` / `Medium` / `High`)**: Evaluates rainfall anomaly, longest dry spell, heat-stress days ($\ge 35\text{ °C}$), and heavy-rain days ($\ge 20\text{ mm}$).
 - **Bilingual Interface (FR / EN)**: Instant language toggle in both the web app and the CLI.
@@ -68,7 +69,7 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -e .
-climascope --preset parakou_bj --lang fr
+climascope --preset parakou_bj --lang en-NG
 ```
 
 ---
